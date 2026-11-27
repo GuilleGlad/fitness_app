@@ -1,10 +1,10 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const multer = require('multer');
 const router = express.Router();
 const authenticateMiddleware = require('../../middlewares/authMiddleware');
 const authorizeMiddleware = require('../../middlewares/roleMiddleware');
+const { createImageUpload } = require('../../middlewares/uploadMiddleware');
 const { 
     listPayments, 
     getPayment, 
@@ -21,15 +21,7 @@ const {
 const uploadDir = path.join(__dirname, '../../uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
-const storage = multer.diskStorage({
-    destination: uploadDir,
-    filename: (req, file, cb) => {
-        const fileName = `${Date.now()}_${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
-        cb(null, fileName);
-    }
-});
-
-const upload = multer({ storage });
+const upload = createImageUpload({ destination: uploadDir, prefix: 'receipt' });
 
 // PAYMENTS - /payments
 

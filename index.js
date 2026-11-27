@@ -60,6 +60,21 @@ app.use('/api/payments', paymentsRoutes);
 const notificationsRoutes = require('./routes/v1/notificationsRoutes');
 app.use('/api/notifications', notificationsRoutes);
 
+app.use((err, req, res, next) => {
+    if (err && (err.code === 'INVALID_IMAGE_TYPE' || err.code === 'LIMIT_FILE_SIZE')) {
+        return res.status(400).json({
+            message: err.code === 'LIMIT_FILE_SIZE'
+                ? 'El archivo excede el tamaño máximo permitido de 5 MB'
+                : err.message
+        });
+    }
+
+    if (err && err.name === 'MulterError') {
+        return res.status(400).json({ message: err.message });
+    }
+
+    next(err);
+});
 
 app.get('/api/testApi', (req, res) => {
     res.status(200).json({
